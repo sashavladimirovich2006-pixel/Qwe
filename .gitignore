@@ -1,0 +1,37 @@
+# Build directories
+build/
+build_*/
+CMakeFiles/
+cmake-build-*/
+
+# Qt generated
+moc_*.cpp
+ui_*.h
+qrc_*.cpp
+*.qm
+qmlcache/
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+*.sln.docstates
+CMakeSettings.json
+
+# Compiled
+*.exe
+*.dll
+*.lib
+*.obj
+*.o
+*.a
+
+# OS files
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Logs
+logs/
+*.log

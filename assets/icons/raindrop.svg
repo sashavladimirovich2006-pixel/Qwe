@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="dropGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#7ec8e3;stop-opacity:0.9"/>
+      <stop offset="100%" style="stop-color:#4a90d9;stop-opacity:1"/>
+    </linearGradient>
+    <radialGradient id="dropShine" cx="35%" cy="30%" r="30%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.4"/>
+      <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0"/>
+    </radialGradient>
+  </defs>
+  <path d="M24 4 C24 4 8 24 8 32 C8 40.837 15.163 44 24 44 C32.837 44 40 40.837 40 32 C40 24 24 4 24 4 Z" 
+        fill="url(#dropGrad)"/>
+  <path d="M24 4 C24 4 8 24 8 32 C8 40.837 15.163 44 24 44 C32.837 44 40 40.837 40 32 C40 24 24 4 24 4 Z" 
+        fill="url(#dropShine)"/>
+</svg>
