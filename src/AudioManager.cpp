@@ -59,7 +59,7 @@ qreal AudioManager::volume() const
 
 void AudioManager::setVolume(qreal volume)
 {
-    if (qFuzzyCompare(m_audioOutput->volume(), volume))
+    if (qFuzzyCompare(double(m_audioOutput->volume()), double(volume)))
         return;
     m_audioOutput->setVolume(qBound(0.0, volume, 1.0));
     emit volumeChanged();
@@ -105,7 +105,7 @@ qreal AudioManager::playbackRate() const
 
 void AudioManager::setPlaybackRate(qreal rate)
 {
-    if (qFuzzyCompare(m_player->playbackRate(), rate))
+    if (qFuzzyCompare(double(m_player->playbackRate()), double(rate)))
         return;
     m_player->setPlaybackRate(rate);
     LOG_DEBUG(QString("Playback rate changed to %1").arg(rate));
@@ -218,7 +218,7 @@ void AudioManager::onDurationChanged(qint64 duration)
 
 void AudioManager::onErrorOccurred(QMediaPlayer::Error error, const QString &errorString)
 {
-    QString errorMsg = QString("MediaPlayer error %1: %2").arg(static_cast<int>(error), errorString);
+    QString errorMsg = QString("MediaPlayer error %1: %2").arg(static_cast<int>(error)).arg(errorString);
     LOG_ERROR(errorMsg);
     emit loadError(errorMsg);
 }
