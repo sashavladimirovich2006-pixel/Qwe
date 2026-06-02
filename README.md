@@ -336,12 +336,16 @@ The entry point follows Qt 6 best practices:
 
 ### Prerequisites
 - **Qt 6.5+** (we use 6.11.1) with Qt Multimedia, Qt SVG, Qt Quick Controls 2
-- **CMake 3.20+**
-- **C++17 compiler** (MSVC 2019+, GCC 10+, Clang 12+)
+- **CMake 3.20+** (bundled with Qt at `D:\Aps\Qt\Tools\CMake_64`)
+- **Ninja** (bundled with Qt at `D:\Aps\Qt\Tools\Ninja`)
+- **Visual Studio 2022+** with C++ workload (MSVC 19.30+ required by Qt 6.11)
 
 ### Build Commands
 
 ```bash
+# Initialize MSVC environment (from Developer Command Prompt or manually):
+call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvarsall.bat" x64
+
 # Configure
 cmake -B build -G Ninja -DCMAKE_PREFIX_PATH="D:/Aps/Qt/6.11.1/msvc2022_64"
 
@@ -349,7 +353,7 @@ cmake -B build -G Ninja -DCMAKE_PREFIX_PATH="D:/Aps/Qt/6.11.1/msvc2022_64"
 cmake --build build
 
 # Run
-./build/RainSounds.exe
+.\build\RainSounds.exe
 ```
 
 ### Building with Qt Creator
