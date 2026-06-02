@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import RainSounds
 
 Item {
     id: root
@@ -14,7 +15,7 @@ Item {
 
         // Raindrop icon
         Image {
-            source: "qrc:/RainSounds/assets/icons/raindrop.svg"
+            source: "qrc:/qt/qml/RainSounds/assets/icons/raindrop.svg"
             Layout.preferredWidth: 48
             Layout.preferredHeight: 48
             Layout.alignment: Qt.AlignHCenter
@@ -25,19 +26,19 @@ Item {
                 duration: 3000
                 loops: Animation.Infinite
                 easing.type: Easing.InOutSine
-                running: audioManager ? audioManager.isPlaying : false
+                running: AudioManager ? AudioManager.isPlaying : false
             }
         }
 
         // Track name
         Text {
-            text: audioManager && audioManager.isLoaded
-                  ? audioManager.trackName
+            text: AudioManager && AudioManager.isLoaded
+                  ? AudioManager.trackName
                   : "No track loaded"
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeXxl
             font.weight: Font.DemiBold
-            color: audioManager && audioManager.isLoaded
+            color: AudioManager && AudioManager.isLoaded
                    ? Theme.textPrimary
                    : Theme.textTertiary
             Layout.alignment: Qt.AlignHCenter
@@ -51,8 +52,8 @@ Item {
 
         // Time display
         Text {
-            text: audioManager && audioManager.isLoaded
-                  ? audioManager.formatTime(audioManager.position) + " / " + audioManager.formatTime(audioManager.duration)
+            text: AudioManager && AudioManager.isLoaded
+                  ? AudioManager.formatTime(AudioManager.position) + " / " + AudioManager.formatTime(AudioManager.duration)
                   : "0:00 / 0:00"
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeMd

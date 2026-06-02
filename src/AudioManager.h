@@ -6,10 +6,13 @@
 #include <QAudioOutput>
 #include <QUrl>
 #include <QFileInfo>
+#include <QQmlEngine>
 
 class AudioManager : public QObject
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
 
     Q_PROPERTY(bool isPlaying READ isPlaying NOTIFY playingChanged)
     Q_PROPERTY(bool isLoaded READ isLoaded NOTIFY loadedChanged)
@@ -24,6 +27,12 @@ class AudioManager : public QObject
 public:
     explicit AudioManager(QObject *parent = nullptr);
     ~AudioManager() override;
+
+    static AudioManager *create(QQmlEngine *, QJSEngine *) {
+        auto *a = new AudioManager();
+        QQmlEngine::setObjectOwnership(a, QQmlEngine::CppOwnership);
+        return a;
+    }
 
     bool isPlaying() const;
     bool isLoaded() const;

@@ -1,15 +1,13 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
+import RainSounds
 
-Rectangle {
+Item {
     id: root
 
-    color: "transparent"
+    property bool isPlaying: AudioManager ? AudioManager.isPlaying : false
+    property real glowOpacity: isPlaying ? 0.06 : 0.02
 
-    property bool isPlaying: audioManager ? audioManager.isPlaying : false
-
-    // Animated rain drops on the background
+    // Animated rain drops
     Repeater {
         id: rainRepeater
         model: 25
@@ -25,6 +23,7 @@ Rectangle {
             height: 10 + Math.random() * 15
             radius: 1
             color: Qt.rgba(0.5, 0.8, 0.9, 0.08 + Math.random() * 0.12)
+            opacity: root.isPlaying ? 0.8 : 0.2
 
             SequentialAnimation on y {
                 loops: Animation.Infinite
@@ -36,11 +35,8 @@ Rectangle {
                 }
             }
 
-            NumberAnimation on opacity {
-                from: 0
-                to: root.isPlaying ? 1.0 : 0.3
-                duration: Theme.animToggle
-                easing.type: Easing.InOutQuad
+            Behavior on opacity {
+                NumberAnimation { duration: Theme.animToggle; easing.type: Easing.InOutQuad }
             }
         }
     }
@@ -51,13 +47,10 @@ Rectangle {
         width: root.width * 0.6
         height: root.height * 0.6
         radius: width / 2
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0.3, 0.5, 0.45, root.isPlaying ? 0.06 : 0.02) }
-            GradientStop { position: 1.0; color: "transparent" }
-        }
+        color: Qt.rgba(0.3, 0.5, 0.45, root.glowOpacity)
 
-        Behavior on gradient.stops {
-            NumberAnimation { duration: Theme.animToggle }
+        Behavior on color {
+            ColorAnimation { duration: Theme.animToggle }
         }
     }
 }

@@ -2,11 +2,10 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
-#include <QIcon>
-#include <QDir>
 
 #include "AudioManager.h"
 #include "Logger.h"
+#include "Theme.h"
 
 int main(int argc, char *argv[])
 {
@@ -21,15 +20,21 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine engine;
 
-    AudioManager audioManager;
-    engine.rootContext()->setContextProperty("audioManager", &audioManager);
+    const QUrl url(QStringLiteral("qrc:/qt/qml/RainSounds/qml/Main.qml"));
 
-    const QUrl url(QStringLiteral("qrc:/RainSounds/qml/Main.qml"));
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed,
         &app, [](const QUrl &url) {
-            LOG_ERROR("Failed to load QML: " + url.toString());
+            qCritical() << "QML creation failed for:" << url;
         }, Qt::QueuedConnection);
+
+    QObject::connect(
+        &engine, &QQmlApplicationEngine::warnings,
+        &app, [](const QList<QQmlError> &warnings) {
+            for (const auto &w : warnings) {
+                qCritical() << "QML Warning:" << w.toString();
+            }
+        }, Qt::DirectConnection);
 
     engine.load(url);
 

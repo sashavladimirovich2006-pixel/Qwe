@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import RainSounds
 
 ApplicationWindow {
     id: root
@@ -20,12 +21,12 @@ ApplicationWindow {
         title: "Select an audio file"
         nameFilters: ["Audio files (*.mp3 *.wav *.ogg *.flac *.aac *.m4a *.wma)", "All files (*)"]
         onAccepted: {
-            if (audioManager) {
+            if (AudioManager) {
                 var path = selectedFile.toString()
                 if (path.startsWith("file:///")) {
                     path = path.substring(8)
                 }
-                audioManager.loadFile(path)
+                AudioManager.loadFile(path)
             }
         }
     }
@@ -66,7 +67,7 @@ ApplicationWindow {
                     spacing: Theme.spaceSm
 
                     Image {
-                        source: "qrc:/RainSounds/assets/icons/folder.svg"
+                        source: "qrc:/qt/qml/RainSounds/assets/icons/folder.svg"
                         width: 18
                         height: 18
                     }
@@ -142,8 +143,8 @@ ApplicationWindow {
 
                     Rectangle {
                         id: progressFill
-                        width: (audioManager && audioManager.isLoaded && audioManager.duration > 0)
-                               ? (audioManager.position / audioManager.duration) * parent.width
+                        width: (AudioManager && AudioManager.isLoaded && AudioManager.duration > 0)
+                               ? (AudioManager.position / AudioManager.duration) * parent.width
                                : 0
                         height: parent.height
                         radius: 3
@@ -160,9 +161,9 @@ ApplicationWindow {
                         anchors.margins: -8
                         cursorShape: Qt.PointingHandCursor
                         onClicked: (mouse) => {
-                            if (audioManager && audioManager.isLoaded && audioManager.duration > 0) {
+                            if (AudioManager && AudioManager.isLoaded && AudioManager.duration > 0) {
                                 var ratio = mouse.x / parent.width
-                                audioManager.position = ratio * audioManager.duration
+                                AudioManager.position = ratio * AudioManager.duration
                             }
                         }
                     }
@@ -197,7 +198,7 @@ ApplicationWindow {
             Layout.alignment: Qt.AlignHCenter
             Layout.bottomMargin: Theme.spaceSm
 
-            opacity: (audioManager && audioManager.isLoaded) ? 0.0 : 1.0
+            opacity: (AudioManager && AudioManager.isLoaded) ? 0.0 : 1.0
             Behavior on opacity {
                 NumberAnimation { duration: Theme.animToggle }
             }
@@ -238,7 +239,7 @@ ApplicationWindow {
     }
 
     Connections {
-        target: audioManager
+        target: AudioManager
         function onLoadError(error) {
             errorText.text = error
             toastAnimation.start()

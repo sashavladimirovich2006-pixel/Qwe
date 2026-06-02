@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import RainSounds
 
 Item {
     id: root
@@ -8,9 +9,9 @@ Item {
     implicitHeight: layout.implicitHeight
     implicitWidth: layout.implicitWidth
 
-    property bool isPlaying: audioManager ? audioManager.isPlaying : false
-    property bool isLoaded: audioManager ? audioManager.isLoaded : false
-    property bool isLooping: audioManager ? audioManager.isLooping : false
+    property bool isPlaying: AudioManager ? AudioManager.isPlaying : false
+    property bool isLoaded: AudioManager ? AudioManager.isLoaded : false
+    property bool isLooping: AudioManager ? AudioManager.isLooping : false
 
     RowLayout {
         id: layout
@@ -30,8 +31,8 @@ Item {
                 width: 24
                 height: 24
                 source: root.isLooping
-                        ? "qrc:/RainSounds/assets/icons/loop_active.svg"
-                        : "qrc:/RainSounds/assets/icons/loop.svg"
+                        ? "qrc:/qt/qml/RainSounds/assets/icons/loop_active.svg"
+                        : "qrc:/qt/qml/RainSounds/assets/icons/loop.svg"
 
                 Behavior on source {
                     NumberAnimation { duration: Theme.animHover }
@@ -44,8 +45,8 @@ Item {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
-                    if (audioManager) {
-                        audioManager.isLooping = !audioManager.isLooping
+                    if (AudioManager) {
+                        AudioManager.isLooping = !AudioManager.isLooping
                     }
                 }
             }
@@ -70,7 +71,7 @@ Item {
                 anchors.centerIn: parent
                 width: 18
                 height: 18
-                source: "qrc:/RainSounds/assets/icons/stop.svg"
+                source: "qrc:/qt/qml/RainSounds/assets/icons/stop.svg"
             }
 
             MouseArea {
@@ -79,8 +80,8 @@ Item {
                 hoverEnabled: true
                 cursorShape: root.isLoaded ? Qt.PointingHandCursor : Qt.ForbiddenCursor
                 onClicked: {
-                    if (audioManager && root.isLoaded) {
-                        audioManager.stop()
+                    if (AudioManager && root.isLoaded) {
+                        AudioManager.stop()
                     }
                 }
             }
@@ -131,8 +132,8 @@ Item {
                 width: 28
                 height: 28
                 source: root.isPlaying
-                        ? "qrc:/RainSounds/assets/icons/pause.svg"
-                        : "qrc:/RainSounds/assets/icons/play.svg"
+                        ? "qrc:/qt/qml/RainSounds/assets/icons/pause.svg"
+                        : "qrc:/qt/qml/RainSounds/assets/icons/play.svg"
             }
 
             MouseArea {
@@ -141,8 +142,8 @@ Item {
                 hoverEnabled: true
                 cursorShape: root.isLoaded ? Qt.PointingHandCursor : Qt.ForbiddenCursor
                 onClicked: {
-                    if (audioManager && root.isLoaded) {
-                        audioManager.togglePlayPause()
+                    if (AudioManager && root.isLoaded) {
+                        AudioManager.togglePlayPause()
                     }
                 }
             }

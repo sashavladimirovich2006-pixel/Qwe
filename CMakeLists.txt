@@ -25,8 +25,6 @@ qt_standard_project_setup(REQUIRES 6.5)
 
 qt_add_executable(RainSounds
     src/main.cpp
-    src/AudioManager.h
-    src/AudioManager.cpp
     src/Logger.h
     src/Logger.cpp
 )
@@ -40,7 +38,11 @@ qt_add_qml_module(RainSounds
         qml/TrackInfo.qml
         qml/VolumeSlider.qml
         qml/RainBackground.qml
-        qml/Theme.qml
+    SOURCES
+        src/AudioManager.h
+        src/AudioManager.cpp
+        src/Theme.h
+        src/Theme.cpp
     RESOURCES
         assets/icons/play.svg
         assets/icons/pause.svg
@@ -61,6 +63,8 @@ target_link_libraries(RainSounds PRIVATE
     Qt6::Multimedia
     Qt6::Svg
 )
+
+target_include_directories(RainSounds PRIVATE src)
 
 set_target_properties(RainSounds PROPERTIES
     WIN32_EXECUTABLE TRUE

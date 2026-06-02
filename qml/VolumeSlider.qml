@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import RainSounds
 
 Item {
     id: root
@@ -8,8 +9,8 @@ Item {
     implicitHeight: 40
     implicitWidth: 180
 
-    property real volumeValue: audioManager ? audioManager.volume : 0.7
-    property bool muted: audioManager ? audioManager.isMuted : false
+    property real volumeValue: AudioManager ? AudioManager.volume : 0.7
+    property bool muted: AudioManager ? AudioManager.isMuted : false
 
     RowLayout {
         anchors.fill: parent
@@ -26,8 +27,8 @@ Item {
             Image {
                 anchors.centerIn: parent
                 source: root.muted
-                        ? "qrc:/RainSounds/assets/icons/volume_mute.svg"
-                        : "qrc:/RainSounds/assets/icons/volume.svg"
+                        ? "qrc:/qt/qml/RainSounds/assets/icons/volume_mute.svg"
+                        : "qrc:/qt/qml/RainSounds/assets/icons/volume.svg"
                 width: 22
                 height: 22
             }
@@ -38,8 +39,8 @@ Item {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
-                    if (audioManager) {
-                        audioManager.isMuted = !audioManager.isMuted
+                    if (AudioManager) {
+                        AudioManager.isMuted = !AudioManager.isMuted
                     }
                 }
             }
@@ -61,8 +62,8 @@ Item {
             stepSize: 0.01
 
             onMoved: {
-                if (audioManager) {
-                    audioManager.volume = value
+                if (AudioManager) {
+                    AudioManager.volume = value
                 }
             }
 
