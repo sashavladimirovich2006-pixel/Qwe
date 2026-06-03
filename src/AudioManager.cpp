@@ -201,6 +201,7 @@ void AudioManager::onMediaStatusChanged(QMediaPlayer::MediaStatus status)
             LOG_DEBUG("Looping: restarting playback");
         } else {
             LOG_DEBUG("End of media reached");
+            emit trackEnded();
         }
     }
 }

@@ -45,7 +45,11 @@ The project is built following modern software engineering principles:
 | 🎨 Cozy dark theme | Luminance-stacked dark surfaces with warm accent colors |
 | 📝 Detailed logging | Full log file at `%APPDATA%/Qwe/rainsounds.log` |
 | 🖱️ Clickable progress bar | Drag or click to seek to any position |
-| ⚡ Qt 6 optimizations | Uses modern QML patterns (typed properties, pragma Singleton) |
+| ⚡ Qt 6 optimizations | Uses modern QML patterns (QML_ELEMENT, QML_SINGLETON) |
+| 🎶 Playlist | Add/remove tracks, auto-play next, drag reordering |
+| 🌙 Sleep Timer | 5-60 min presets, smooth 30s fade-out, auto-stop |
+| ⌨️ Keyboard shortcuts | Space, arrows, M, L, P, T, Ctrl+O |
+| 📂 Collapsible sidebar | Playlist and Sleep Timer panels with smooth animations |
 
 ---
 

@@ -38,11 +38,17 @@ qt_add_qml_module(RainSounds
         qml/TrackInfo.qml
         qml/VolumeSlider.qml
         qml/RainBackground.qml
+        qml/SleepTimerPanel.qml
+        qml/PlaylistView.qml
     SOURCES
         src/AudioManager.h
         src/AudioManager.cpp
         src/Theme.h
         src/Theme.cpp
+        src/SleepTimer.h
+        src/SleepTimer.cpp
+        src/PlaylistModel.h
+        src/PlaylistModel.cpp
     RESOURCES
         assets/icons/play.svg
         assets/icons/pause.svg
@@ -53,6 +59,10 @@ qt_add_qml_module(RainSounds
         assets/icons/volume_mute.svg
         assets/icons/loop.svg
         assets/icons/loop_active.svg
+        assets/icons/timer.svg
+        assets/icons/timer_active.svg
+        assets/icons/playlist.svg
+        assets/icons/remove.svg
 )
 
 target_link_libraries(RainSounds PRIVATE

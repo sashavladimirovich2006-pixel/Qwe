@@ -67,6 +67,7 @@ signals:
     void trackNameChanged();
     void playbackRateChanged();
     void loadError(const QString &error);
+    void trackEnded();
 
 private slots:
     void onPlaybackStateChanged(QMediaPlayer::PlaybackState state);
