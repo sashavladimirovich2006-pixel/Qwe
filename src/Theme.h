@@ -4,6 +4,8 @@
 #include <QObject>
 #include <QColor>
 #include <QQmlEngine>
+#include <QMap>
+#include <QString>
 
 class Theme : public QObject
 {
@@ -11,51 +13,65 @@ class Theme : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    Q_PROPERTY(QColor canvasBg MEMBER m_canvasBg CONSTANT)
-    Q_PROPERTY(QColor panelStep1 MEMBER m_panelStep1 CONSTANT)
-    Q_PROPERTY(QColor panelStep2 MEMBER m_panelStep2 CONSTANT)
-    Q_PROPERTY(QColor panelStep3 MEMBER m_panelStep3 CONSTANT)
-    Q_PROPERTY(QColor panelStep4 MEMBER m_panelStep4 CONSTANT)
+    Q_PROPERTY(QString currentTheme READ currentTheme WRITE setCurrentTheme NOTIFY themeChanged)
+    Q_PROPERTY(QStringList availableThemes READ availableThemes CONSTANT)
 
-    Q_PROPERTY(QColor accentPrimary MEMBER m_accentPrimary CONSTANT)
-    Q_PROPERTY(QColor accentSecondary MEMBER m_accentSecondary CONSTANT)
-    Q_PROPERTY(QColor accentWarm MEMBER m_accentWarm CONSTANT)
-    Q_PROPERTY(QColor accentRain MEMBER m_accentRain CONSTANT)
-    Q_PROPERTY(QColor accentDanger MEMBER m_accentDanger CONSTANT)
+    // Surface colors
+    Q_PROPERTY(QColor canvasBg READ canvasBg NOTIFY colorsChanged)
+    Q_PROPERTY(QColor panelStep1 READ panelStep1 NOTIFY colorsChanged)
+    Q_PROPERTY(QColor panelStep2 READ panelStep2 NOTIFY colorsChanged)
+    Q_PROPERTY(QColor panelStep3 READ panelStep3 NOTIFY colorsChanged)
+    Q_PROPERTY(QColor panelStep4 READ panelStep4 NOTIFY colorsChanged)
 
-    Q_PROPERTY(QColor textPrimary MEMBER m_textPrimary CONSTANT)
-    Q_PROPERTY(QColor textSecondary MEMBER m_textSecondary CONSTANT)
-    Q_PROPERTY(QColor textTertiary MEMBER m_textTertiary CONSTANT)
+    // Accent colors
+    Q_PROPERTY(QColor accentPrimary READ accentPrimary NOTIFY colorsChanged)
+    Q_PROPERTY(QColor accentSecondary READ accentSecondary NOTIFY colorsChanged)
+    Q_PROPERTY(QColor accentWarm READ accentWarm NOTIFY colorsChanged)
+    Q_PROPERTY(QColor accentRain READ accentRain NOTIFY colorsChanged)
+    Q_PROPERTY(QColor accentDanger READ accentDanger NOTIFY colorsChanged)
 
-    Q_PROPERTY(QColor borderSubtle MEMBER m_borderSubtle CONSTANT)
-    Q_PROPERTY(QColor borderDefault MEMBER m_borderDefault CONSTANT)
-    Q_PROPERTY(QColor borderActive MEMBER m_borderActive CONSTANT)
+    // Text colors
+    Q_PROPERTY(QColor textPrimary READ textPrimary NOTIFY colorsChanged)
+    Q_PROPERTY(QColor textSecondary READ textSecondary NOTIFY colorsChanged)
+    Q_PROPERTY(QColor textTertiary READ textTertiary NOTIFY colorsChanged)
 
-    Q_PROPERTY(int spaceXs MEMBER m_spaceXs CONSTANT)
-    Q_PROPERTY(int spaceSm MEMBER m_spaceSm CONSTANT)
-    Q_PROPERTY(int spaceMd MEMBER m_spaceMd CONSTANT)
-    Q_PROPERTY(int spaceLg MEMBER m_spaceLg CONSTANT)
-    Q_PROPERTY(int spaceXl MEMBER m_spaceXl CONSTANT)
-    Q_PROPERTY(int spaceXxl MEMBER m_spaceXxl CONSTANT)
+    // Borders
+    Q_PROPERTY(QColor borderSubtle READ borderSubtle NOTIFY colorsChanged)
+    Q_PROPERTY(QColor borderDefault READ borderDefault NOTIFY colorsChanged)
+    Q_PROPERTY(QColor borderActive READ borderActive NOTIFY colorsChanged)
 
-    Q_PROPERTY(int radiusSm MEMBER m_radiusSm CONSTANT)
-    Q_PROPERTY(int radiusMd MEMBER m_radiusMd CONSTANT)
-    Q_PROPERTY(int radiusLg MEMBER m_radiusLg CONSTANT)
-    Q_PROPERTY(int radiusXl MEMBER m_radiusXl CONSTANT)
-    Q_PROPERTY(int radiusFull MEMBER m_radiusFull CONSTANT)
+    // Spacing
+    Q_PROPERTY(int spaceXs READ spaceXs CONSTANT)
+    Q_PROPERTY(int spaceSm READ spaceSm CONSTANT)
+    Q_PROPERTY(int spaceMd READ spaceMd CONSTANT)
+    Q_PROPERTY(int spaceLg READ spaceLg CONSTANT)
+    Q_PROPERTY(int spaceXl READ spaceXl CONSTANT)
+    Q_PROPERTY(int spaceXxl READ spaceXxl CONSTANT)
 
-    Q_PROPERTY(int animHover MEMBER m_animHover CONSTANT)
-    Q_PROPERTY(int animToggle MEMBER m_animToggle CONSTANT)
-    Q_PROPERTY(int animConfirm MEMBER m_animConfirm CONSTANT)
+    // Radius
+    Q_PROPERTY(int radiusSm READ radiusSm CONSTANT)
+    Q_PROPERTY(int radiusMd READ radiusMd CONSTANT)
+    Q_PROPERTY(int radiusLg READ radiusLg CONSTANT)
+    Q_PROPERTY(int radiusXl READ radiusXl CONSTANT)
+    Q_PROPERTY(int radiusFull READ radiusFull CONSTANT)
 
-    Q_PROPERTY(QString fontFamily MEMBER m_fontFamily CONSTANT)
-    Q_PROPERTY(int fontSizeXs MEMBER m_fontSizeXs CONSTANT)
-    Q_PROPERTY(int fontSizeSm MEMBER m_fontSizeSm CONSTANT)
-    Q_PROPERTY(int fontSizeMd MEMBER m_fontSizeMd CONSTANT)
-    Q_PROPERTY(int fontSizeLg MEMBER m_fontSizeLg CONSTANT)
-    Q_PROPERTY(int fontSizeXl MEMBER m_fontSizeXl CONSTANT)
-    Q_PROPERTY(int fontSizeXxl MEMBER m_fontSizeXxl CONSTANT)
-    Q_PROPERTY(int fontSizeHero MEMBER m_fontSizeHero CONSTANT)
+    // Animation
+    Q_PROPERTY(int animHover READ animHover CONSTANT)
+    Q_PROPERTY(int animToggle READ animToggle CONSTANT)
+    Q_PROPERTY(int animConfirm READ animConfirm CONSTANT)
+
+    // Typography
+    Q_PROPERTY(QString fontFamily READ fontFamily CONSTANT)
+    Q_PROPERTY(int fontSizeXs READ fontSizeXs CONSTANT)
+    Q_PROPERTY(int fontSizeSm READ fontSizeSm CONSTANT)
+    Q_PROPERTY(int fontSizeMd READ fontSizeMd CONSTANT)
+    Q_PROPERTY(int fontSizeLg READ fontSizeLg CONSTANT)
+    Q_PROPERTY(int fontSizeXl READ fontSizeXl CONSTANT)
+    Q_PROPERTY(int fontSizeXxl READ fontSizeXxl CONSTANT)
+    Q_PROPERTY(int fontSizeHero READ fontSizeHero CONSTANT)
+
+    // RGB mode
+    Q_PROPERTY(bool isRgbMode READ isRgbMode NOTIFY colorsChanged)
 
 public:
     explicit Theme(QObject *parent = nullptr);
@@ -67,52 +83,74 @@ public:
         return t;
     }
 
+    QString currentTheme() const;
+    void setCurrentTheme(const QString &name);
+    QStringList availableThemes() const;
+    bool isRgbMode() const;
+
+    // Surface getters
+    QColor canvasBg() const;
+    QColor panelStep1() const;
+    QColor panelStep2() const;
+    QColor panelStep3() const;
+    QColor panelStep4() const;
+
+    QColor accentPrimary() const;
+    QColor accentSecondary() const;
+    QColor accentWarm() const;
+    QColor accentRain() const;
+    QColor accentDanger() const;
+
+    QColor textPrimary() const;
+    QColor textSecondary() const;
+    QColor textTertiary() const;
+
+    QColor borderSubtle() const;
+    QColor borderDefault() const;
+    QColor borderActive() const;
+
+    int spaceXs() const { return 4; }
+    int spaceSm() const { return 8; }
+    int spaceMd() const { return 16; }
+    int spaceLg() const { return 24; }
+    int spaceXl() const { return 32; }
+    int spaceXxl() const { return 48; }
+
+    int radiusSm() const { return 8; }
+    int radiusMd() const { return 12; }
+    int radiusLg() const { return 16; }
+    int radiusXl() const { return 24; }
+    int radiusFull() const { return 9999; }
+
+    int animHover() const { return 200; }
+    int animToggle() const { return 400; }
+    int animConfirm() const { return 600; }
+
+    QString fontFamily() const { return "Segoe UI"; }
+    int fontSizeXs() const { return 11; }
+    int fontSizeSm() const { return 13; }
+    int fontSizeMd() const { return 15; }
+    int fontSizeLg() const { return 18; }
+    int fontSizeXl() const { return 22; }
+    int fontSizeXxl() const { return 28; }
+    int fontSizeHero() const { return 36; }
+
+signals:
+    void themeChanged();
+    void colorsChanged();
+
 private:
-    QColor m_canvasBg    = QColor("#141218");
-    QColor m_panelStep1  = QColor("#1c1a22");
-    QColor m_panelStep2  = QColor("#24222c");
-    QColor m_panelStep3  = QColor("#2c2a36");
-    QColor m_panelStep4  = QColor("#343240");
+    struct ThemeColors {
+        QColor canvasBg, panelStep1, panelStep2, panelStep3, panelStep4;
+        QColor accentPrimary, accentSecondary, accentWarm, accentRain, accentDanger;
+        QColor textPrimary, textSecondary, textTertiary;
+        QColor borderSubtle, borderDefault, borderActive;
+    };
 
-    QColor m_accentPrimary   = QColor("#7cb8a0");
-    QColor m_accentSecondary = QColor("#a8a0d0");
-    QColor m_accentWarm      = QColor("#c4a882");
-    QColor m_accentRain      = QColor("#7ec8e3");
-    QColor m_accentDanger    = QColor("#c07070");
+    void initThemes();
 
-    QColor m_textPrimary   = QColor("#e8e4f0");
-    QColor m_textSecondary = QColor("#9a96a8");
-    QColor m_textTertiary  = QColor("#6a667a");
-
-    QColor m_borderSubtle  = QColor::fromRgba(qRgba(255, 255, 255, 10));
-    QColor m_borderDefault = QColor::fromRgba(qRgba(255, 255, 255, 20));
-    QColor m_borderActive  = QColor::fromRgba(qRgba(255, 255, 255, 36));
-
-    int m_spaceXs  = 4;
-    int m_spaceSm  = 8;
-    int m_spaceMd  = 16;
-    int m_spaceLg  = 24;
-    int m_spaceXl  = 32;
-    int m_spaceXxl = 48;
-
-    int m_radiusSm   = 8;
-    int m_radiusMd   = 12;
-    int m_radiusLg   = 16;
-    int m_radiusXl   = 24;
-    int m_radiusFull = 9999;
-
-    int m_animHover   = 200;
-    int m_animToggle  = 400;
-    int m_animConfirm = 600;
-
-    QString m_fontFamily = "Segoe UI";
-    int m_fontSizeXs   = 11;
-    int m_fontSizeSm   = 13;
-    int m_fontSizeMd   = 15;
-    int m_fontSizeLg   = 18;
-    int m_fontSizeXl   = 22;
-    int m_fontSizeXxl  = 28;
-    int m_fontSizeHero = 36;
+    QMap<QString, ThemeColors> m_themes;
+    QString m_currentTheme;
 };
 
 #endif

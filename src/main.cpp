@@ -1,4 +1,4 @@
-#include <QGuiApplication>
+#include <QApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
@@ -9,10 +9,11 @@
 
 int main(int argc, char *argv[])
 {
-    QGuiApplication app(argc, argv);
+    QApplication app(argc, argv);
     app.setApplicationName("RainSounds");
     app.setOrganizationName("Qwe");
     app.setApplicationVersion("1.0.0");
+    app.setQuitOnLastWindowClosed(false);
 
     LOG_INFO("=== RainSounds v1.0.0 starting ===");
 

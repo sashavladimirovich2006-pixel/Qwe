@@ -19,6 +19,7 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS
     QuickControls2
     Multimedia
     Svg
+    Widgets
 )
 
 qt_standard_project_setup(REQUIRES 6.5)
@@ -40,6 +41,8 @@ qt_add_qml_module(RainSounds
         qml/RainBackground.qml
         qml/SleepTimerPanel.qml
         qml/PlaylistView.qml
+        qml/SpectrumBars.qml
+        qml/ThemeSwitcher.qml
     SOURCES
         src/AudioManager.h
         src/AudioManager.cpp
@@ -49,6 +52,12 @@ qt_add_qml_module(RainSounds
         src/SleepTimer.cpp
         src/PlaylistModel.h
         src/PlaylistModel.cpp
+        src/AppSettings.h
+        src/AppSettings.cpp
+        src/TrayManager.h
+        src/TrayManager.cpp
+        src/AudioVisualizer.h
+        src/AudioVisualizer.cpp
     RESOURCES
         assets/icons/play.svg
         assets/icons/pause.svg
@@ -63,6 +72,8 @@ qt_add_qml_module(RainSounds
         assets/icons/timer_active.svg
         assets/icons/playlist.svg
         assets/icons/remove.svg
+        assets/icons/settings.svg
+        assets/icons/palette.svg
 )
 
 target_link_libraries(RainSounds PRIVATE
@@ -72,6 +83,7 @@ target_link_libraries(RainSounds PRIVATE
     Qt6::QuickControls2
     Qt6::Multimedia
     Qt6::Svg
+    Qt6::Widgets
 )
 
 target_include_directories(RainSounds PRIVATE src)

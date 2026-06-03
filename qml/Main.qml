@@ -7,17 +7,65 @@ import RainSounds
 ApplicationWindow {
     id: root
 
-    width: 800
-    height: 620
+    width: AppSettings.windowWidth
+    height: AppSettings.windowHeight
     minimumWidth: 700
     minimumHeight: 520
     visible: true
     title: "Rain Sounds"
     color: Theme.canvasBg
 
-    property real savedVolume: 0.7
-    property bool showPlaylist: false
-    property bool showSleepTimer: false
+    property real savedVolume: AudioManager.volume
+    property bool showPlaylist: AppSettings.showPlaylist
+    property bool showSleepTimer: AppSettings.showSleepTimer
+    property bool showSettings: false
+
+    // === Restore settings on startup ===
+    Component.onCompleted: {
+        Theme.currentTheme = AppSettings.currentTheme
+        AudioManager.isLooping = AppSettings.isLooping
+        AudioManager.isMuted = AppSettings.isMuted
+
+        // Restore playlist
+        var tracks = AppSettings.lastPlaylist
+        for (var i = 0; i < tracks.length; i++) {
+            PlaylistModel.addTrack(tracks[i])
+        }
+        if (AppSettings.lastPlaylistIndex >= 0 && AppSettings.lastPlaylistIndex < PlaylistModel.count) {
+            PlaylistModel.currentIndex = AppSettings.lastPlaylistIndex
+            var path = PlaylistModel.getFilePath(AppSettings.lastPlaylistIndex)
+            if (path) {
+                AudioManager.loadFile(path)
+                if (AppSettings.lastPosition > 0) {
+                    AudioManager.position = AppSettings.lastPosition
+                }
+            }
+        }
+
+        // Show tray icon
+        TrayManager.show()
+    }
+
+    // === Save settings on close ===
+    onClosing: function(close) {
+        AppSettings.windowWidth = root.width
+        AppSettings.windowHeight = root.height
+        AppSettings.showPlaylist = showPlaylist
+        AppSettings.showSleepTimer = showSleepTimer
+        AppSettings.isLooping = AudioManager.isLooping
+        AppSettings.isMuted = AudioManager.isMuted
+        AppSettings.lastPosition = AudioManager.position
+
+        // Save playlist
+        var tracks = []
+        for (var i = 0; i < PlaylistModel.count; i++) {
+            tracks.push(PlaylistModel.getFilePath(i))
+        }
+        AppSettings.lastPlaylist = tracks
+        AppSettings.lastPlaylistIndex = PlaylistModel.currentIndex
+
+        AppSettings.saveAll()
+    }
 
     // === File Dialog ===
     FileDialog {
@@ -35,68 +83,38 @@ ApplicationWindow {
     }
 
     // === Keyboard Shortcuts ===
-    Shortcut {
-        sequence: "Space"
-        onActivated: AudioManager.togglePlayPause()
-    }
-    Shortcut {
-        sequence: "M"
-        onActivated: AudioManager.isMuted = !AudioManager.isMuted
-    }
-    Shortcut {
-        sequence: "L"
-        onActivated: AudioManager.isLooping = !AudioManager.isLooping
-    }
+    Shortcut { sequence: "Space"; onActivated: AudioManager.togglePlayPause() }
+    Shortcut { sequence: "M"; onActivated: AudioManager.isMuted = !AudioManager.isMuted }
+    Shortcut { sequence: "L"; onActivated: AudioManager.isLooping = !AudioManager.isLooping }
     Shortcut {
         sequence: "Right"
-        onActivated: {
-            if (AudioManager.isLoaded) {
-                AudioManager.position = Math.min(AudioManager.position + 5000, AudioManager.duration)
-            }
-        }
+        onActivated: { if (AudioManager.isLoaded) AudioManager.position = Math.min(AudioManager.position + 5000, AudioManager.duration) }
     }
     Shortcut {
         sequence: "Left"
-        onActivated: {
-            if (AudioManager.isLoaded) {
-                AudioManager.position = Math.max(AudioManager.position - 5000, 0)
-            }
-        }
+        onActivated: { if (AudioManager.isLoaded) AudioManager.position = Math.max(AudioManager.position - 5000, 0) }
     }
-    Shortcut {
-        sequence: "Up"
-        onActivated: AudioManager.volume = Math.min(AudioManager.volume + 0.05, 1.0)
-    }
-    Shortcut {
-        sequence: "Down"
-        onActivated: AudioManager.volume = Math.max(AudioManager.volume - 0.05, 0.0)
-    }
-    Shortcut {
-        sequence: "P"
-        onActivated: showPlaylist = !showPlaylist
-    }
-    Shortcut {
-        sequence: "T"
-        onActivated: showSleepTimer = !showSleepTimer
-    }
-    Shortcut {
-        sequence: "Ctrl+O"
-        onActivated: fileDialog.open()
-    }
+    Shortcut { sequence: "Up"; onActivated: AudioManager.volume = Math.min(AudioManager.volume + 0.05, 1.0) }
+    Shortcut { sequence: "Down"; onActivated: AudioManager.volume = Math.max(AudioManager.volume - 0.05, 0.0) }
+    Shortcut { sequence: "P"; onActivated: showPlaylist = !showPlaylist }
+    Shortcut { sequence: "T"; onActivated: showSleepTimer = !showSleepTimer }
+    Shortcut { sequence: "S"; onActivated: showSettings = !showSettings }
+    Shortcut { sequence: "V"; onActivated: AudioVisualizer.setActive(!AudioVisualizer.isActive) }
+    Shortcut { sequence: "Ctrl+O"; onActivated: fileDialog.open() }
 
     // === Main Layout ===
     RowLayout {
         anchors.fill: parent
         spacing: 0
 
-        // === Sidebar (Playlist + Sleep Timer) ===
+        // === Sidebar ===
         Rectangle {
             id: sidebar
-            Layout.preferredWidth: showPlaylist || showSleepTimer ? 300 : 0
+            Layout.preferredWidth: showPlaylist || showSleepTimer || showSettings ? 300 : 0
             Layout.fillHeight: true
             color: Theme.panelStep1
             border.color: Theme.borderSubtle
-            border.width: showPlaylist || showSleepTimer ? 1 : 0
+            border.width: (showPlaylist || showSleepTimer || showSettings) ? 1 : 0
             clip: true
 
             Behavior on Layout.preferredWidth {
@@ -107,28 +125,28 @@ ApplicationWindow {
                 anchors.fill: parent
                 anchors.margins: Theme.spaceSm
                 spacing: Theme.spaceSm
-                visible: showPlaylist || showSleepTimer
+                visible: showPlaylist || showSleepTimer || showSettings
 
-                // Playlist section
                 PlaylistView {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     visible: showPlaylist
-
                     onTrackDoubleClicked: function(index) {
                         var path = PlaylistModel.getFilePath(index)
-                        if (path) {
-                            AudioManager.loadFile(path)
-                            AudioManager.play()
-                        }
+                        if (path) { AudioManager.loadFile(path); AudioManager.play() }
                     }
                 }
 
-                // Sleep Timer section
                 SleepTimerPanel {
                     Layout.fillWidth: true
                     Layout.preferredHeight: showSleepTimer ? 250 : 0
                     visible: showSleepTimer
+                }
+
+                ThemeSwitcher {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: showSettings ? 200 : 0
+                    visible: showSettings
                 }
             }
         }
@@ -154,80 +172,86 @@ ApplicationWindow {
                     Layout.fillWidth: true
                 }
 
-                // Playlist toggle button
-                Rectangle {
-                    id: playlistBtn
-                    Layout.preferredWidth: 40
-                    Layout.preferredHeight: 40
-                    radius: Theme.radiusMd
-                    color: playlistMouseArea.containsMouse ? Theme.panelStep3
-                          : (showPlaylist ? Theme.panelStep4 : Theme.panelStep2)
-                    border.color: showPlaylist ? Theme.borderActive : Theme.borderDefault
-                    border.width: 1
+                // Sidebar toggle buttons
+                Repeater {
+                    model: [
+                        { icon: "playlist.svg", prop: "playlist", shortcut: "Playlist (P)", active: showPlaylist },
+                        { icon: SleepTimer.isActive ? "timer_active.svg" : "timer.svg", prop: "timer", shortcut: "Sleep Timer (T)", active: showSleepTimer },
+                        { icon: "palette.svg", prop: "settings", shortcut: "Themes (S)", active: showSettings }
+                    ]
 
-                    Image {
-                        anchors.centerIn: parent
-                        source: "qrc:/qt/qml/RainSounds/assets/icons/playlist.svg"
-                        width: 20; height: 20
+                    Rectangle {
+                        required property var modelData
+                        Layout.preferredWidth: 40
+                        Layout.preferredHeight: 40
+                        radius: Theme.radiusMd
+                        color: toggleMouseArea.containsMouse ? Theme.panelStep3
+                              : (modelData.active ? Theme.panelStep4 : Theme.panelStep2)
+                        border.color: modelData.active ? Theme.borderActive : Theme.borderDefault
+                        border.width: modelData.active ? 2 : 1
+
+                        Image {
+                            anchors.centerIn: parent
+                            source: "qrc:/qt/qml/RainSounds/assets/icons/" + modelData.icon
+                            width: 20; height: 20
+                        }
+
+                        MouseArea {
+                            id: toggleMouseArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (modelData.prop === "playlist") showPlaylist = !showPlaylist
+                                else if (modelData.prop === "timer") showSleepTimer = !showSleepTimer
+                                else if (modelData.prop === "settings") showSettings = !showSettings
+                            }
+                        }
+
+                        scale: toggleMouseArea.pressed ? 0.95 : 1.0
+                        Behavior on scale { NumberAnimation { duration: Theme.animHover; easing.type: Easing.OutBack } }
+                        Behavior on color { ColorAnimation { duration: Theme.animHover } }
+
+                        ToolTip.visible: toggleMouseArea.containsMouse
+                        ToolTip.text: modelData.shortcut
                     }
-
-                    MouseArea {
-                        id: playlistMouseArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: showPlaylist = !showPlaylist
-                    }
-
-                    scale: playlistMouseArea.pressed ? 0.95 : 1.0
-                    Behavior on scale { NumberAnimation { duration: Theme.animHover; easing.type: Easing.OutBack } }
-                    Behavior on color { ColorAnimation { duration: Theme.animHover } }
-
-                    ToolTip.visible: playlistMouseArea.containsMouse
-                    ToolTip.text: "Playlist (P)"
                 }
 
-                // Sleep Timer toggle button
+                // Visualizer toggle
                 Rectangle {
-                    id: timerBtn
                     Layout.preferredWidth: 40
                     Layout.preferredHeight: 40
                     radius: Theme.radiusMd
-                    color: timerMouseArea.containsMouse ? Theme.panelStep3
-                          : (showSleepTimer ? Theme.panelStep4 : Theme.panelStep2)
-                    border.color: showSleepTimer ? Theme.borderActive
-                               : (SleepTimer.isActive ? Theme.accentSecondary : Theme.borderDefault)
-                    border.width: SleepTimer.isActive ? 2 : 1
+                    color: vizMouseArea.containsMouse ? Theme.panelStep3
+                          : (AudioVisualizer.isActive ? Theme.panelStep4 : Theme.panelStep2)
+                    border.color: AudioVisualizer.isActive ? Theme.accentRain : Theme.borderDefault
+                    border.width: AudioVisualizer.isActive ? 2 : 1
 
-                    Image {
+                    Text {
                         anchors.centerIn: parent
-                        source: SleepTimer.isActive
-                                ? "qrc:/qt/qml/RainSounds/assets/icons/timer_active.svg"
-                                : "qrc:/qt/qml/RainSounds/assets/icons/timer.svg"
-                        width: 20; height: 20
+                        text: "\u266B"
+                        font.pixelSize: 18
+                        color: AudioVisualizer.isActive ? Theme.accentRain : Theme.textSecondary
                     }
 
                     MouseArea {
-                        id: timerMouseArea
+                        id: vizMouseArea
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: showSleepTimer = !showSleepTimer
+                        onClicked: AudioVisualizer.setActive(!AudioVisualizer.isActive)
                     }
 
-                    scale: timerMouseArea.pressed ? 0.95 : 1.0
+                    scale: vizMouseArea.pressed ? 0.95 : 1.0
                     Behavior on scale { NumberAnimation { duration: Theme.animHover; easing.type: Easing.OutBack } }
                     Behavior on color { ColorAnimation { duration: Theme.animHover } }
 
-                    ToolTip.visible: timerMouseArea.containsMouse
-                    ToolTip.text: SleepTimer.isActive
-                        ? "Sleep Timer: " + Math.floor(SleepTimer.remainingSeconds / 60) + ":" + (SleepTimer.remainingSeconds % 60).toString().padStart(2, '0')
-                        : "Sleep Timer (T)"
+                    ToolTip.visible: vizMouseArea.containsMouse
+                    ToolTip.text: "Visualizer (V)"
                 }
 
                 // Open file button
                 Rectangle {
-                    id: openBtn
                     Layout.preferredWidth: 100
                     Layout.preferredHeight: 40
                     radius: Theme.radiusMd
@@ -290,6 +314,14 @@ ApplicationWindow {
                         Layout.alignment: Qt.AlignHCenter
                     }
 
+                    // Audio Visualizer
+                    SpectrumBars {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 60
+                        Layout.leftMargin: Theme.spaceMd
+                        Layout.rightMargin: Theme.spaceMd
+                    }
+
                     // Progress Bar
                     Rectangle {
                         Layout.fillWidth: true
@@ -313,9 +345,8 @@ ApplicationWindow {
                             anchors.margins: -8
                             cursorShape: Qt.PointingHandCursor
                             onClicked: (mouse) => {
-                                if (AudioManager.isLoaded && AudioManager.duration > 0) {
+                                if (AudioManager.isLoaded && AudioManager.duration > 0)
                                     AudioManager.position = (mouse.x / parent.width) * AudioManager.duration
-                                }
                             }
                         }
                     }
@@ -339,17 +370,12 @@ ApplicationWindow {
             }
 
             // === Footer ===
-            RowLayout {
+            Text {
+                text: "Space=play \u2022 P=playlist \u2022 T=timer \u2022 S=themes \u2022 V=viz \u2022 Arrows=seek/vol"
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeXs
+                color: Theme.textTertiary
                 Layout.alignment: Qt.AlignHCenter
-                spacing: Theme.spaceMd
-
-                Text {
-                    text: "Load audio to start • Space=play • P=playlist • T=timer"
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeXs
-                    color: Theme.textTertiary
-                    Layout.alignment: Qt.AlignHCenter
-                }
             }
         }
     }
@@ -387,33 +413,47 @@ ApplicationWindow {
         }
     }
 
-    // === Connections ===
+    // === AudioManager connections ===
     Connections {
         target: AudioManager
-        function onLoadError(error) {
-            errorText.text = error
-            toastAnimation.start()
-        }
+        function onLoadError(error) { errorText.text = error; toastAnimation.start() }
         function onTrackEnded() {
-            // Auto-play next track from playlist
             var nextIndex = PlaylistModel.currentIndex + 1
             if (nextIndex < PlaylistModel.count) {
                 PlaylistModel.currentIndex = nextIndex
                 var path = PlaylistModel.getFilePath(nextIndex)
-                if (path) {
-                    AudioManager.loadFile(path)
-                    AudioManager.play()
-                }
+                if (path) { AudioManager.loadFile(path); AudioManager.play() }
             }
+        }
+        function onPlayingChanged() {
+            TrayManager.isPlaying = AudioManager.isPlaying
+        }
+        function onTrackNameChanged() {
+            TrayManager.trackName = AudioManager.trackName
         }
     }
 
-    // === Sleep Timer fade-out integration ===
+    // === Tray Manager connections ===
+    Connections {
+        target: TrayManager
+        function onPlayClicked() { AudioManager.play() }
+        function onPauseClicked() { AudioManager.pause() }
+        function onStopClicked() { AudioManager.stop() }
+        function onShowWindowClicked() {
+            root.show()
+            root.raise()
+            root.requestActivate()
+        }
+        function onQuitClicked() {
+            AppSettings.saveAll()
+            Qt.quit()
+        }
+    }
+
+    // === Sleep Timer integration ===
     Connections {
         target: SleepTimer
-        function onFadeStarted() {
-            root.savedVolume = AudioManager.volume
-        }
+        function onFadeStarted() { root.savedVolume = AudioManager.volume }
         function onVolumeAdjustNeeded(fadeProgress) {
             AudioManager.volume = root.savedVolume * (1.0 - fadeProgress)
         }
@@ -421,8 +461,12 @@ ApplicationWindow {
             AudioManager.stop()
             AudioManager.volume = root.savedVolume
         }
-        function onCancelled() {
-            AudioManager.volume = root.savedVolume
-        }
+        function onCancelled() { AudioManager.volume = root.savedVolume }
+    }
+
+    // === Theme persistence ===
+    Connections {
+        target: Theme
+        function onThemeChanged() { AppSettings.currentTheme = Theme.currentTheme }
     }
 }
