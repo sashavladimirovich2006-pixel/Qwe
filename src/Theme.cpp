@@ -2,33 +2,13 @@
 
 Theme::Theme(QObject *parent)
     : QObject(parent)
-    , m_currentTheme("Cozy")
+    , m_currentTheme("Mica Alt")
 {
     initThemes();
 }
 
 void Theme::initThemes()
 {
-    // === Cozy (default warm dark) ===
-    ThemeColors cozy;
-    cozy.canvasBg       = QColor("#141218");
-    cozy.panelStep1     = QColor("#1c1a22");
-    cozy.panelStep2     = QColor("#24222c");
-    cozy.panelStep3     = QColor("#2c2a36");
-    cozy.panelStep4     = QColor("#343240");
-    cozy.accentPrimary  = QColor("#7cb8a0");
-    cozy.accentSecondary= QColor("#a8a0d0");
-    cozy.accentWarm     = QColor("#c4a882");
-    cozy.accentRain     = QColor("#7ec8e3");
-    cozy.accentDanger   = QColor("#c07070");
-    cozy.textPrimary    = QColor("#e8e4f0");
-    cozy.textSecondary  = QColor("#9a96a8");
-    cozy.textTertiary   = QColor("#6a667a");
-    cozy.borderSubtle   = QColor::fromRgba(qRgba(255,255,255,10));
-    cozy.borderDefault  = QColor::fromRgba(qRgba(255,255,255,20));
-    cozy.borderActive   = QColor::fromRgba(qRgba(255,255,255,36));
-    m_themes["Cozy"] = cozy;
-
     // === Mica Alt (blue-tinted, like Windows Mica) ===
     ThemeColors mica;
     mica.canvasBg       = QColor("#0a0e14");

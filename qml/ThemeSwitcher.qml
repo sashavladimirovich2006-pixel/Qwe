@@ -102,7 +102,6 @@ Rectangle {
     }
 
     function getPreviewColors(themeName) {
-        if (themeName === "Cozy") return ["#7cb8a0", "#a8a0d0", "#c4a882"]
         if (themeName === "Mica Alt") return ["#60a5fa", "#a78bfa", "#fbbf24"]
         if (themeName === "Blackout") return ["#4ade80", "#c084fc", "#fb923c"]
         if (themeName === "RGB") return ["#ff00ff", "#00ffff", "#ffff00"]
